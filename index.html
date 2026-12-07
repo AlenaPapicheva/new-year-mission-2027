@@ -373,6 +373,42 @@ section { padding: 75px 20px; }
 
 .memes-section { background: #0b1d39; }
 
+.meme-carousel {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.meme-arrow {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f1d894, #c89e45);
+  color: #10203b;
+  font-size: 27px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 5px 18px #0006;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.meme-arrow:hover {
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 7px 22px #d5ae5866;
+}
+
+.meme-arrow-left { left: 8px; }
+.meme-arrow-right { right: 8px; }
+
 .memes-grid {
   display: flex;
   gap: 22px;
@@ -555,13 +591,16 @@ footer span { color: var(--gold); }
 /* АДАПТАЦИЯ */
 
 @media (max-width: 750px) {
-  .mission-grid,
-  .memes-grid {
+  .mission-grid {
     grid-template-columns: 1fr;
     max-width: 430px;
     margin-left: auto;
     margin-right: auto;
   }
+
+  .memes-grid { max-width: 100%; }
+  .meme-card { flex-basis: min(320px, calc(100vw - 100px)); }
+  .meme-arrow { width: 38px; height: 38px; font-size: 23px; }
 
   .quiz-card { padding: 25px 18px; }
   .answers { grid-template-columns: 1fr; }
@@ -710,8 +749,12 @@ footer span { color: var(--gold); }
       Прокручивай вправо, чтобы посмотреть все мемы коллег, а также можешь нажать и увидеть кто его прислал.
     </p>
 
+    <div class="meme-carousel">
+      <button class="meme-arrow meme-arrow-left" id="meme-prev"
+              type="button" aria-label="Предыдущие мемы" title="Предыдущие мемы">‹</button>
+
     <div class="memes-grid" id="memes-grid" aria-label="Лента мемов">
-      
+
       <article class="meme-card" role="button" tabindex="0"
                aria-label="Перевернуть мем 1 и узнать автора">
         <div class="meme-card-inner">
@@ -763,6 +806,10 @@ footer span { color: var(--gold); }
           </div>
         </div>
       </article>
+      </div>
+
+      <button class="meme-arrow meme-arrow-right" id="meme-next"
+              type="button" aria-label="Следующие мемы" title="Следующие мемы">›</button>
     </div>
 
     <div class="meme-upload">
@@ -926,6 +973,26 @@ document.querySelectorAll(".meme-card").forEach(card => {
     }
   });
 });
+
+/* СТРЕЛКИ ДЛЯ ПРОКРУТКИ ЛЕНТЫ МЕМОВ */
+
+const memesGrid = document.getElementById("memes-grid");
+const memePrevButton = document.getElementById("meme-prev");
+const memeNextButton = document.getElementById("meme-next");
+
+function scrollMemes(direction) {
+  const firstCard = memesGrid.querySelector(".meme-card");
+  if (!firstCard) return;
+
+  const styles = window.getComputedStyle(memesGrid);
+  const gap = parseFloat(styles.columnGap || styles.gap) || 22;
+  const distance = firstCard.getBoundingClientRect().width + gap;
+
+  memesGrid.scrollBy({ left: direction * distance, behavior: "smooth" });
+}
+
+memePrevButton.addEventListener("click", () => scrollMemes(-1));
+memeNextButton.addEventListener("click", () => scrollMemes(1));
 
 /* ВИКТОРИНА */
 
@@ -1108,7 +1175,6 @@ const predictions = [
 ];
 
 const predictionStorageKey = "newYearPrediction2027";
-
 function displaySavedPrediction() {
   const savedPrediction = localStorage.getItem(predictionStorageKey);
 
